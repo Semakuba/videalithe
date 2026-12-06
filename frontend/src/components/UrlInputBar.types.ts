@@ -10,10 +10,11 @@ export type ValidationStatus = 'idle' | 'validating' | 'valid' | 'invalid';
 
 export type SubmitState = 'idle' | 'loading' | 'success' | 'error';
 
-export type InputTab = 'url' | 'upload';
+export type InputTab = 'url' | 'upload' | 'batch';
 
 export interface UrlInputBarProps {
   onSubmit: (jobId: string) => void;
+  onSubmitBatch?: (batchId: string) => void;
   disabled?: boolean;
   activeJobInProgress?: boolean;
 }

@@ -124,6 +124,36 @@ Permettre d'analyser plusieurs vidéos (jusqu'à 50 liens URL ou 20 fichiers loc
 - Liste scrollable des jobs (`max-h-80 overflow-y-auto`) affichant pour chaque vidéo : numéro d'ordre, titre ou URL tronquée, badge de statut et raison d'erreur éventuelle.
 - Pied de carte : bouton `"Exporter le rapport JSON"` (actif dès qu'au moins un job est `COMPLETED`, ou en fin de lot) et `"Nouvelle analyse"`.
 
+### Persistance incrémentale (backend)
+Chaque job du batch est persisté sur disque **immédiatement** après sa complétion (ou son échec) :
+
+```text
+backend/storage/batches/{batch_id}/
+├── batch.json                    <- {batch_id, total, status, created_at, updated_at}
+├── jobs/
+│   ├── 001_{job_id}.json         <- résultat complet vidéo 1
+│   ├── 002_{job_id}.json         <- résultat complet vidéo 2
+│   └── ...
+└── export.json                   <- généré à la demande (GET /export)
+```
+
+- `batch.json` est mis à jour à chaque transition (`QUEUED` → `RUNNING` → `COMPLETED` / `PARTIAL_FAILED` / `FAILED` / `INTERRUPTED`).
+- `jobs/{NNN}_{job_id}.json` contient **tout** le `JobResponse` (`transcript`, `palettes`, `frames`, `ai_synthesis`, `error`).
+
+### Endpoints API & Reprise
+- `POST /api/v1/batches` / `POST /api/v1/batches/upload` : création du lot et démarrage séquentiel.
+- `GET /api/v1/batches/{batch_id}` : état du lot et liste des jobs persistés.
+- `POST /api/v1/batches/{batch_id}/resume` :
+  - Reprend un batch `INTERRUPTED` (crash backend ou redémarrage).
+  - Relit `batch.json` + `jobs/*.json` pour identifier les jobs manquants.
+  - Relance le traitement séquentiel uniquement pour les jobs manquants.
+  - Réponse : `202 {batch_id, resumed_from: N, remaining: M}`.
+- `GET /api/v1/batches/{batch_id}/export` (**export partiel supporté**) :
+  - Fonctionne **quel que soit le statut** du batch (`COMPLETED`, `PARTIAL_FAILED`, `INTERRUPTED`, `FAILED`).
+  - Agrège tous les `jobs/*.json` existants sur disque.
+  - Inclut les champs `"exported_at"`, `"batch_status"`, `"completed"` et `"total"`.
+  - Un batch `INTERRUPTED` avec `7/12` jobs exporte les `7` résultats disponibles.
+
 ---
 
 ## 4. États détaillés
@@ -142,6 +172,12 @@ Permettre d'analyser plusieurs vidéos (jusqu'à 50 liens URL ou 20 fichiers loc
 - `COMPLETED` → tous les jobs ont atteint `COMPLETED`.
 - `PARTIAL_FAILED` → lot terminé avec au moins 1 `COMPLETED` et au moins 1 `FAILED`.
 - `FAILED` → tous les jobs ont échoué (`0` `COMPLETED`).
+- `INTERRUPTED` :
+  - **Déclencheur** : `GET /api/v1/batches/{batch_id}` retourne `status = "INTERRUPTED"`.
+  - **Apparence** : badge orange (`text-status-warning`), message `"Analyse interrompue. X/Y analysées."`
+  - **Action** : bouton `"Reprendre l'analyse"` → `POST /api/v1/batches/{batch_id}/resume`.
+  - **Conservation** : les jobs déjà `COMPLETED` sont conservés et affichés avec `✓`.
+  - **Job en cours au crash** : le job qui était `RUNNING` au moment du crash est marqué `FAILED` (ou re-queued pour reprise).
 
 ---
 
@@ -157,6 +193,10 @@ Permettre d'analyser plusieurs vidéos (jusqu'à 50 liens URL ou 20 fichiers loc
 - **Erreur lot complet** : `"Aucun job n'a pu être traité"`
 - **Limites** : `"Maximum 50 liens par lot"` / `"Maximum 20 fichiers par lot"`
 - **Bouton export** : `"Exporter le rapport JSON"`
+- **Titre `INTERRUPTED`** : `"Analyse interrompue"`
+- **Description `INTERRUPTED`** : `"{completed}/{total} analysées avant l'interruption. Les résultats sont conservés."`
+- **Bouton reprise** : `"Reprendre l'analyse"`
+- **Bouton export partiel** : `"Exporter les résultats actuels"` (même incomplets)
 
 ---
 
@@ -197,6 +237,11 @@ Permettre d'analyser plusieurs vidéos (jusqu'à 50 liens URL ou 20 fichiers loc
 - **Tous les jobs échouent** → afficher le message global `"Aucun job n'a pu être traité"` (`role="alert"`) et désactiver l'export JSON.
 - **Fermeture de l'onglet pendant le batch** → le traitement séquentiel continue côté serveur ; `batch_id` et `createdAt` sont persistés dans `localStorage` (TTL 24 h).
 - **Reprise après rechargement** → au montage de `App`, si un `batch_id` valide (< 24 h) est présent dans `localStorage`, reprendre l'affichage de `BatchProgressBar` et rouvrir la connexion WebSocket sur `/api/v1/ws/batches/{batch_id}` (avec fallback polling HTTP).
+- **Détection de crash au démarrage (backend `lifespan`)** → au démarrage du backend, scanner `backend/storage/batches/` :
+  - Tout batch avec `status = 'RUNNING'` au moment du crash est marqué `'INTERRUPTED'` dans `batch.json`.
+  - Les jobs déjà persistés (`jobs/*.json`) sont conservés intacts.
+  - L'utilisateur peut reprendre via `POST /api/v1/batches/{id}/resume` ou consulter `GET /api/v1/batches/{id}` (qui affichera le statut `INTERRUPTED` + bouton `"Reprendre l'analyse"`).
+  - **Pas d'auto-resume** : trop agressif, l'utilisateur doit décider explicitement de relancer le traitement.
 
 ---
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnalysisProgressBar } from './components/AnalysisProgressBar';
+import { BatchProgressBar } from './components/BatchProgressBar';
 import { CookieNotice } from './components/CookieNotice';
 import { DonateModal } from './components/DonateModal';
 import { FeaturesGrid } from './components/FeaturesGrid';
@@ -17,6 +18,7 @@ import { UrlInputBar } from './components/UrlInputBar';
 import { ChangelogPage } from './pages/ChangelogPage';
 
 const ACTIVE_JOB_STORAGE_KEY = 'videalithe-active-job';
+const ACTIVE_BATCH_STORAGE_KEY = 'videalithe-active-batch';
 const ACTIVE_JOB_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function App() {
@@ -37,6 +39,30 @@ export function App() {
           return parsed.jobId;
         }
         localStorage.removeItem(ACTIVE_JOB_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore malformed localStorage entries
+    }
+    return null;
+  });
+
+  const [activeBatchId, setActiveBatchId] = useState<string | null>(() => {
+    try {
+      const stored = localStorage.getItem(ACTIVE_BATCH_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as {
+          batchId?: unknown;
+          createdAt?: unknown;
+        };
+        if (
+          typeof parsed.batchId === 'string' &&
+          parsed.batchId.length > 0 &&
+          typeof parsed.createdAt === 'number' &&
+          Date.now() - parsed.createdAt < ACTIVE_JOB_TTL_MS
+        ) {
+          return parsed.batchId;
+        }
+        localStorage.removeItem(ACTIVE_BATCH_STORAGE_KEY);
       }
     } catch {
       // Ignore malformed localStorage entries
@@ -80,6 +106,30 @@ export function App() {
     setActiveJobId(null);
   };
 
+  const handleSubmitBatch = (batchId: string) => {
+    setActiveBatchId(batchId);
+    try {
+      localStorage.setItem(
+        ACTIVE_BATCH_STORAGE_KEY,
+        JSON.stringify({
+          batchId,
+          createdAt: Date.now(),
+        }),
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const clearActiveBatch = () => {
+    try {
+      localStorage.removeItem(ACTIVE_BATCH_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setActiveBatchId(null);
+  };
+
   return (
     <>
       <div className="relative z-[1] min-h-screen text-ink-primary font-body flex flex-col">
@@ -112,6 +162,11 @@ export function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col items-center gap-6">
         {currentPage === 'changelog' ? (
           <ChangelogPage onNavigate={setCurrentPage} />
+        ) : activeBatchId !== null ? (
+          <BatchProgressBar
+            batchId={activeBatchId}
+            onNewAnalysis={clearActiveBatch}
+          />
         ) : activeJobId !== null ? (
           <AnalysisProgressBar
             jobId={activeJobId}
@@ -192,7 +247,10 @@ export function App() {
                   }`}
                   style={{ transitionDelay: '300ms' }}
                 >
-                  <UrlInputBar onSubmit={handleSubmit} />
+                  <UrlInputBar
+                    onSubmit={handleSubmit}
+                    onSubmitBatch={handleSubmitBatch}
+                  />
                 </div>
 
                 {/* Lien GitHub */}

@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { BatchMode } from './BatchMode';
 import { UploadTab } from './UploadTab';
 import type { InputTab, UrlInputBarProps } from './UrlInputBar.types';
 import { UrlPanel } from './UrlPanel';
 
 export function UrlInputBar({
   onSubmit,
+  onSubmitBatch,
   disabled = false,
   activeJobInProgress = false,
 }: UrlInputBarProps) {
@@ -26,10 +28,14 @@ export function UrlInputBar({
       >
         <span
           aria-hidden="true"
-          className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[7px] bg-surface-card shadow-[var(--shadow-card)] transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+          className="absolute top-1 bottom-1 left-1 w-[calc(33.333%-4px)] rounded-[7px] bg-surface-card shadow-[var(--shadow-card)] transition-transform duration-[250ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
           style={{
             transform:
-              activeTab === 'url' ? 'translateX(0%)' : 'translateX(100%)',
+              activeTab === 'url'
+                ? 'translateX(0%)'
+                : activeTab === 'upload'
+                  ? 'translateX(100%)'
+                  : 'translateX(200%)',
           }}
         />
         <button
@@ -39,7 +45,7 @@ export function UrlInputBar({
           aria-selected={activeTab === 'url'}
           aria-controls="panel-url"
           onClick={() => setActiveTab('url')}
-          className={`focus-ring relative z-10 min-h-[28px] min-w-[110px] px-3 rounded-[7px] text-[13px] font-medium transition-colors duration-100 ${
+          className={`focus-ring relative z-10 w-1/3 min-h-[28px] min-w-[96px] px-3 rounded-[7px] text-[13px] font-medium transition-colors duration-100 ${
             activeTab === 'url' ? 'text-ink-primary' : 'text-ink-secondary'
           }`}
         >
@@ -52,11 +58,24 @@ export function UrlInputBar({
           aria-selected={activeTab === 'upload'}
           aria-controls="panel-upload"
           onClick={() => setActiveTab('upload')}
-          className={`focus-ring relative z-10 min-h-[28px] min-w-[110px] px-3 rounded-[7px] text-[13px] font-medium transition-colors duration-100 ${
+          className={`focus-ring relative z-10 w-1/3 min-h-[28px] min-w-[96px] px-3 rounded-[7px] text-[13px] font-medium transition-colors duration-100 ${
             activeTab === 'upload' ? 'text-ink-primary' : 'text-ink-secondary'
           }`}
         >
           Upload
+        </button>
+        <button
+          id="tab-batch"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'batch'}
+          aria-controls="panel-batch"
+          onClick={() => setActiveTab('batch')}
+          className={`focus-ring relative z-10 w-1/3 min-h-[28px] min-w-[96px] px-3 rounded-[7px] text-[13px] font-medium transition-colors duration-100 ${
+            activeTab === 'batch' ? 'text-ink-primary' : 'text-ink-secondary'
+          }`}
+        >
+          Batch
         </button>
       </div>
 
@@ -66,11 +85,16 @@ export function UrlInputBar({
           disabled={disabled}
           activeJobInProgress={activeJobInProgress}
         />
-      ) : (
+      ) : activeTab === 'upload' ? (
         <UploadTab
           onSubmit={onSubmit}
           disabled={disabled}
           activeJobInProgress={activeJobInProgress}
+        />
+      ) : (
+        <BatchMode
+          onSubmit={onSubmitBatch ?? (() => {})}
+          disabled={isDisabled}
         />
       )}
     </div>
