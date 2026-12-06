@@ -1,5 +1,11 @@
-import { useState } from 'react';
-import { AlertCircle, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  ChevronRight,
+  ThumbsDown,
+  ThumbsUp,
+  X,
+} from 'lucide-react';
 import { useClipboardCopy } from '../hooks/useClipboardCopy';
 import {
   useJobDetails,
@@ -32,7 +38,52 @@ export function ResultsView({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [framesModalOpen, setFramesModalOpen] = useState(false);
   const [scenesModalOpen, setScenesModalOpen] = useState(false);
+  const [feedbackPrompt, setFeedbackPrompt] = useState({
+    visible: false,
+    answered: false,
+  });
   const { copy, copiedText } = useClipboardCopy();
+
+  useEffect(() => {
+    const key = `feedback-prompt-${jobId}`;
+    try {
+      if (localStorage.getItem(key)) return;
+    } catch {
+      // Ignore storage errors
+    }
+    const timer = window.setTimeout(
+      () => setFeedbackPrompt({ visible: true, answered: false }),
+      5000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [jobId]);
+
+  const dismissPrompt = () => {
+    try {
+      localStorage.setItem(`feedback-prompt-${jobId}`, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+    setFeedbackPrompt({ visible: false, answered: true });
+  };
+
+  const submitQuick = async (sentiment: 'positive' | 'negative') => {
+    try {
+      await fetch('/api/v1/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: sentiment === 'positive' ? 'praise' : 'bug',
+          message: `Quick feedback: ${sentiment}`,
+          sentiment,
+          context: { jobId, view: 'results' },
+          user_agent: navigator.userAgent,
+        }),
+      });
+    } finally {
+      dismissPrompt();
+    }
+  };
 
   if (loading) {
     return (
@@ -107,6 +158,44 @@ export function ResultsView({
         language={jobData.language ?? null}
         onNewAnalysis={onNewAnalysis}
       />
+
+      {feedbackPrompt.visible && !feedbackPrompt.answered && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="bg-surface-base border border-border rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        >
+          <p className="text-sm text-ink-secondary">
+            Cette analyse vous a-t-elle été utile ?
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void submitQuick('positive')}
+              className="focus-ring h-8 px-3 rounded-md bg-surface-card border border-border hover:bg-surface-hover active:scale-[0.98] text-xs font-medium text-ink-primary inline-flex items-center gap-1.5 transition-[background-color,transform] duration-100"
+            >
+              <ThumbsUp size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span>Utile</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void submitQuick('negative')}
+              className="focus-ring h-8 px-3 rounded-md bg-surface-card border border-border hover:bg-surface-hover active:scale-[0.98] text-xs font-medium text-ink-primary inline-flex items-center gap-1.5 transition-[background-color,transform] duration-100"
+            >
+              <ThumbsDown size={14} strokeWidth={1.5} aria-hidden="true" />
+              <span>Pas utile</span>
+            </button>
+            <button
+              type="button"
+              onClick={dismissPrompt}
+              aria-label="Fermer la question de satisfaction"
+              className="focus-ring h-8 w-8 rounded-md text-ink-muted hover:text-ink-primary hover:bg-surface-hover inline-flex items-center justify-center transition-colors duration-100"
+            >
+              <X size={14} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Colonne gauche (60%) : Transcription + Palettes */}

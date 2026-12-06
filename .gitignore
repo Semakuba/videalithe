@@ -46,6 +46,7 @@ backend/.env
 backend/storage/temp/*
 backend/storage/cache/*
 backend/storage/exports/*
+backend/storage/feedback/*
 !backend/storage/**/.gitkeep
 
 # --- Médias bruts (vidéos, audio, images extraites) ---

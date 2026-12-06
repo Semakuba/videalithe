@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { AnalysisProgressBar } from './components/AnalysisProgressBar';
+import { DonateModal } from './components/DonateModal';
+import { FeedbackButton } from './components/FeedbackButton';
+import {
+  FeedbackModal,
+  type FeedbackType,
+} from './components/FeedbackModal';
+import { Footer } from './components/Footer';
 import { ResultsView } from './components/ResultsView';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UrlInputBar } from './components/UrlInputBar';
+import { ChangelogPage } from './pages/ChangelogPage';
 
 const ACTIVE_JOB_STORAGE_KEY = 'videalithe-active-job';
 const ACTIVE_JOB_TTL_MS = 24 * 60 * 60 * 1000;
@@ -33,6 +41,9 @@ export function App() {
   });
 
   const [completedJobId, setCompletedJobId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState<'home' | 'changelog'>('home');
+  const [feedbackType, setFeedbackType] = useState<FeedbackType | null>(null);
+  const [donateOpen, setDonateOpen] = useState(false);
 
   const handleSubmit = (jobId: string) => {
     setActiveJobId(jobId);
@@ -59,7 +70,7 @@ export function App() {
   };
 
   return (
-    <div className="relative z-[1] min-h-screen text-ink-primary flex flex-col">
+    <div className="relative z-[1] min-h-screen text-ink-primary font-body flex flex-col">
       {/* Header Dual-Theme */}
       <header className="border-b border-border bg-surface-base/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -87,7 +98,9 @@ export function App() {
 
       {/* Main Workspace */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-12 flex flex-col items-center justify-center gap-6">
-        {activeJobId !== null ? (
+        {currentPage === 'changelog' ? (
+          <ChangelogPage onNavigate={setCurrentPage} />
+        ) : activeJobId !== null ? (
           <AnalysisProgressBar
             jobId={activeJobId}
             onComplete={() => {
@@ -121,6 +134,19 @@ export function App() {
           </>
         )}
       </main>
+
+      <Footer
+        onNavigate={setCurrentPage}
+        onOpenFeedback={setFeedbackType}
+        onOpenDonate={() => setDonateOpen(true)}
+      />
+      <FeedbackButton onClick={() => setFeedbackType('other')} />
+      <FeedbackModal
+        open={feedbackType !== null}
+        initialType={feedbackType ?? 'other'}
+        onClose={() => setFeedbackType(null)}
+      />
+      <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   );
 }

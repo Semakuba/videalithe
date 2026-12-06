@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.endpoints.admin import router as admin_router
+from app.api.v1.endpoints.feedback import router as feedback_router
 from app.api.v1.endpoints.jobs import router as jobs_router
 from app.api.v1.endpoints.media import router as media_router
 from app.api.v1.websocket import router as ws_router
@@ -57,6 +58,7 @@ app.add_middleware(
 app.include_router(jobs_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
+app.include_router(feedback_router, prefix="/api/v1")
 app.include_router(ws_router, prefix="/api/v1")
 
 
