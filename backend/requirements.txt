@@ -1,0 +1,46 @@
+# ==============================================================================
+# Vidéalithe — Backend Dependencies
+# Prérequis système : Python >= 3.11, < 3.13 (Recommandé : Python 3.12)
+# NOTE : Python 3.10 n'est plus supporté par google-genai depuis le SDK v3.0.0.
+# Python 3.13 n'a pas encore de wheels compatibles pour numpy<2.0 / ctranslate2.
+# ==============================================================================
+
+# --- Framework Web, ASGI & Asynchrone ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+websockets>=12.0
+pydantic>=2.8.2
+pydantic-settings>=2.4.0
+aiofiles>=24.1.0
+
+# --- File IPC & Pont Concurrence Asynchrone ---
+janus>=1.0.0
+
+# --- Moteur d'Extraction Audio & Inférence IA ---
+faster-whisper>=1.0.3
+ctranslate2>=4.4.0
+# NOTE : av>=19.0 supprime metadata_errors attendu par faster-whisper 1.2.x
+av>=11,<19.0.0
+
+# --- Moteur d'Ingestion Vidéo (avec support curl-cffi pour l'impersonation) ---
+yt-dlp[curl-cffi]>=2024.8.6
+
+# --- Moteur d'Analyse Visuelle, Matrices & Couleurs ---
+# NOTE CRITIQUE : numpy est borné <2.0 pour compatibilité binaire C-API avec opencv et ctranslate2
+numpy>=1.26.4,<2.0
+opencv-python-headless>=4.10.0.84
+scipy>=1.13.1,<1.15.0
+
+# --- Synthèse IA Multimodale (Frames & Résumé Créatif) ---
+# NOTE SDK : google-genai v3+ (v3.3.0 stable, nov 2026). Ne JAMAIS utiliser l'ancien SDK google-generativeai (déprécié).
+google-genai>=3.3.0,<4.0.0
+
+# --- Utilitaires Système & Traitement Multipart ---
+python-multipart>=0.0.9
+
+# --- Scheduler de tâches de fond ---
+apscheduler>=3.10.4,<4.0.0
+
+# --- Dépendances de test (dev) ---
+httpx>=0.27.0
+

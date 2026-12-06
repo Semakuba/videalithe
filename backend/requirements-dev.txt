@@ -1,0 +1,8 @@
+# --- Dépendances de développement (lint, format, tests) ---
+ruff>=0.6.0
+black>=24.8.0
+mypy>=1.11.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+pytest-rerunfailures>=14.0
+pre-commit>=3.8.0

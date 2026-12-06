@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" aria-label="Vidéalithe — Symbole V">
+  <!--
+    VIDÉALITHE — Symbole V Officiel
+    ================================
+    Concept : Deux flux / rubans géométriques convergents formant la lettre V.
+    - Branche gauche (Aurora Teal #00C4A0) : flux principal, passe devant à la pointe.
+    - Branche droite (Cobalt Pulse #3A7EFF) : flux secondaire d'analyse.
+    - Fond : Abyssal Ink #0C0D14.
+    Parfaitement aligné avec la géométrie validée du favicon.
+  -->
+
+  <!-- Fond conteneur avec coins arrondis doux -->
+  <rect width="120" height="120" rx="24" fill="#0C0D14"/>
+
+  <!-- Branche droite (Cobalt Pulse) — descend du haut-droit vers la pointe -->
+  <path
+    d="M 88,16
+       L 104,16
+       L 68,104
+       L 52,104
+       Z"
+    fill="#3A7EFF"
+  />
+
+  <!-- Branche gauche (Aurora Teal) — descend du haut-gauche vers la pointe et passe devant -->
+  <path
+    d="M 32,16
+       L 16,16
+       L 52,104
+       L 68,104
+       Z"
+    fill="#00C4A0"
+  />
+</svg>

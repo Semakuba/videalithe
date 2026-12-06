@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 108" fill="none" aria-label="Vidéalithe logo horizontal">
+  <!--
+    VIDÉALITHE — Logo Horizontal Officiel
+    ======================================
+    Structure : [Symbole V] + [idéalithe] (le symbole fait office de première lettre)
+    - Symbole V : Locked & Validé (Teal gauche #00C4A0, Cobalt droit #3A7EFF)
+    - Typographie : SemiBold #F0F2F5 (Blanc cassé)
+    - Seul l'accent du "é" est en Aurora Teal #00C4A0
+    - Lettre "d" : Fût ascendant à droite, panse ronde à gauche
+    - Signature : Onde fluide du "l" prolongeant sous la baseline pour former le "e" final
+  -->
+
+  <!-- SYMBOLE V (zone 14-86) — Fait office de première lettre "V" -->
+  <g id="symbol-v">
+    <!-- Branche droite (Cobalt Pulse) -->
+    <path
+      d="M 74,18
+         L 86,18
+         L 56,90
+         L 44,90
+         Z"
+      fill="#3A7EFF"
+    />
+    <!-- Branche gauche (Aurora Teal) — passe devant à la pointe -->
+    <path
+      d="M 26,18
+         L 14,18
+         L 44,90
+         L 56,90
+         Z"
+      fill="#00C4A0"
+    />
+  </g>
+
+  <!-- LOGOTYPE "idéalithe" — 100% Vectoriel Pur, Blanc cassé #F0F2F5 -->
+  <g id="logotype" fill="#F0F2F5">
+    <!-- ── i ── -->
+    <circle cx="114" cy="27" r="6"/>
+    <rect x="108" y="42" width="12" height="48" rx="2"/>
+
+    <!-- ── d ── (Fût vertical ascendant à droite, panse ronde à gauche) -->
+    <path fill-rule="evenodd" d="
+      M 166,18 L 177,18 L 177,90 L 166,90 L 166,89 L 151,89 C 139.4,89 130,76.9 130,62 C 130,47.1 139.4,35 151,35 L 166,35 L 166,18 Z
+      M 151,45 C 144.9,45 140,52.6 140,62 C 140,71.4 144.9,79 151,79 C 157.1,79 162,71.4 162,62 C 162,52.6 157.1,45 151,45 Z
+    "/>
+
+    <!-- ── é ── (Seul l'accent géométrique est en Aurora Teal #00C4A0) -->
+    <path d="M 198,32 L 210,18 L 215,22 L 203,36 Z" fill="#00C4A0"/>
+    <!-- Arche supérieure de l'œil -->
+    <path d="M 183,62 C 183,47.1 192.4,35 204,35 C 215.6,35 225,47.1 225,62 L 215,62 C 215,52.6 210.1,45 204,45 C 197.9,45 193,52.6 193,62 Z"/>
+    <!-- Barre médiane -->
+    <rect x="183" y="58" width="42" height="8" rx="1"/>
+    <!-- Courbe inférieure -->
+    <path d="M 183,62 C 183,76.9 192.4,89 204,89 C 214,89 220,84 224,75 L 215,70 C 212,76 209,80 204,80 C 197.9,80 193,73 193,62 Z"/>
+
+    <!-- ── a ── -->
+    <path fill-rule="evenodd" d="
+      M 254,35 C 242.4,35 233,47.1 233,62 C 233,76.9 242.4,89 254,89 C 260,89 264,86.5 267,83 L 267,90 L 277,90 L 277,35 L 267,35 L 267,41 C 264,37.5 260,35 254,35 Z
+      M 254,45 C 260.1,45 265,52.6 265,62 C 265,71.4 260.1,79 254,79 C 247.9,79 243,71.4 243,62 C 243,52.6 247.9,45 254,45 Z
+    "/>
+
+    <!-- ── l ── avec onde fluide se prolongeant sous la baseline vers le e final -->
+    <rect x="289" y="18" width="12" height="62" rx="2"/>
+    <path d="M 295,80 C 300,103 346,105 394,88 L 394,78 C 351,94 309,92 305,80 Z"/>
+
+    <!-- ── i ── (second i) -->
+    <circle cx="320" cy="27" r="6"/>
+    <rect x="314" y="42" width="12" height="48" rx="2"/>
+
+    <!-- ── t ── -->
+    <rect x="341" y="22" width="11" height="68" rx="2"/>
+    <rect x="336" y="38" width="28" height="9" rx="2"/>
+
+    <!-- ── h ── -->
+    <rect x="372" y="18" width="11" height="72" rx="2"/>
+    <path d="M 383,52 C 383,42 389,35 400,35 C 411,35 416,42 416,52 L 416,90 L 405,90 L 405,53 C 405,47 402,44 400,44 C 398,44 383,47 383,54 Z"/>
+
+    <!-- ── e final ── (englobé par la vague du l) -->
+    <path d="M 424,62 C 424,47.1 433.4,35 445,35 C 456.6,35 466,47.1 466,62 L 456,62 C 456,52.6 451.1,45 445,45 C 438.9,45 434,52.6 434,62 Z"/>
+    <rect x="394" y="58" width="72" height="8" rx="1"/>
+    <path d="M 424,62 C 424,76.9 433.4,89 445,89 C 455,89 461,84 465,75 L 456,70 C 453,76 450,80 445,80 C 438.9,80 434,73 434,62 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   MODE DARK (défaut / identité Signal Dark)
+   ============================================================================ */
+:root, [data-theme="dark"] {
+  --color-brand-void: #0B0F19;
+  --color-bg: #0C0D14;
+  --color-surface-base: #141724;
+  --color-surface-card: #1A1D2E;
+  --color-surface-hover: #22263B;
+  --color-surface-active: #2C314C;
+  --color-border: #2D334D;
+  --color-border-subtle: #1F2336;
+  --color-primary: #00C4A0;
+  --color-primary-hover: #2DE3BF;
+  --color-primary-active: #00A687;
+  --color-secondary: #3A7EFF;
+  --color-secondary-hover: #5E97FF;
+  --color-secondary-active: #2062E0;
+  --color-text-primary: #F0F2F5;
+  --color-text-secondary: #A3ADC2;
+  --color-text-muted: #6C768E;
+  --color-text-on-primary: #0C0D14;
+  --color-status-error: #EF4444;
+  --color-status-warning: #F59E0B;
+  --color-status-success: #00C4A0;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.35), 0 4px 12px rgba(0,0,0,0.20);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary);
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ============================================================================
+   MODE LIGHT (profondeur par ombres + hiérarchie par couches)
+   ============================================================================ */
+[data-theme="light"] {
+  /* Fonds — hiérarchie par couches visibles */
+  --color-brand-void: #E8ECF0;            /* plus sombre que le canvas pour créer du contraste */
+  --color-bg: #EEF1F4;                     /* canvas principal — plus sombre que #F4F6F8 */
+  --color-surface-base: #F7F9FB;          /* header, sidebar — légèrement plus clair que canvas */
+  --color-surface-card: #FFFFFF;          /* cartes — blanc pur autorisé car surélevé */
+  --color-surface-hover: #E3E8ED;
+  --color-surface-active: #D6DDE5;
+  --color-border: #CDD5DF;                /* plus visible qu'avant */
+  --color-border-subtle: #E1E7ED;
+
+  /* Texte */
+  --color-text-primary: #0C0D14;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #8B95A3;
+  --color-text-on-primary: #0C0D14;
+
+  /* Accents */
+  --color-primary: #00A887;
+  --color-primary-hover: #00C4A0;
+  --color-primary-active: #008C6F;
+  --color-secondary: #2062E0;
+  --color-secondary-hover: #3A7EFF;
+  --color-secondary-active: #1E52B8;
+
+  /* Status */
+  --color-status-error: #DC2626;
+  --color-status-warning: #D97706;
+  --color-status-success: #059669;
+
+  /* OMBRES — CRITIQUE : 2x plus prononcées qu'en dark */
+  /* En light, les ombres créent la profondeur (pas les couleurs) */
+  --shadow-card:
+    0 1px 2px oklch(0.20 0.02 265 / 0.08),
+    0 2px 8px oklch(0.20 0.02 265 / 0.06),
+    0 4px 16px oklch(0.20 0.02 265 / 0.04);
+
+  --shadow-floating:
+    0 2px 4px oklch(0.20 0.02 265 / 0.10),
+    0 8px 24px oklch(0.20 0.02 265 / 0.08);
+
+  --shadow-header:
+    0 1px 0 oklch(0.20 0.02 265 / 0.04),
+    0 2px 8px oklch(0.20 0.02 265 / 0.03);
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary);
+}
+
+/* Fond clair habité : halo teal discret + dot grid technique + grain subtil */
+[data-theme="light"] body {
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, oklch(0.72 0.14 178 / 0.05), transparent 70%),
+    radial-gradient(oklch(0.20 0.02 265 / 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  min-height: 100vh;
+}
+
+[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Header avec ombre subtile en light (créer la séparation sans bordure dure) */
+[data-theme="light"] header {
+  box-shadow: var(--shadow-header);
+  border-bottom-color: var(--color-border-subtle);
+}
+
+@layer base {
+  html, body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+  code, pre, .timecode {
+    font-family: var(--font-mono);
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--color-primary) 30%, transparent);
+  }
+}
+
+@layer components {
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
