@@ -12,13 +12,19 @@ Les catégories de changements utilisées sont :
 - `Fixed` pour les corrections de bugs.
 - `Security` pour les correctifs de vulnérabilités.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-06
 
-### À venir (v0.2.0)
-- Extraction audio WAV 16kHz mono PCM via sous-processus FFmpeg.
-- Nouvelle transition d'état d'ingestion `EXTRACTING_AUDIO`.
-- Ajout du champ `audio_path` dans le schéma de réponse de job.
-- Validation d'intégrité de la piste audio via la sonde `ffprobe`.
+### Added
+- Landing page avec hero intégré, grid pattern et gradient radial subtil.
+- Modal de feedback (`Bug` / `Fonctionnalité` / `Autre`) + bouton flottant + mini-prompt de satisfaction (5s sur `ResultsView`) reliés à `POST /api/v1/feedback`.
+- Modal de don Mobile Money (`DonateModal` : Airtel Money, M-Pesa, Orange Money, copie rapide du numéro et lien WhatsApp).
+- Page Changelog intégrée dans l'application.
+- Pied de page (`Footer`) avec accès Changelog, Feedback, Mobile Money et GitHub.
+- Synthèse IA Gemini 3.5 structurée en 6 sections créatives sur un maximum de 12 frames clés.
+- Pipeline complet de transcription Whisper (`int8`), extraction de scènes & palettes CIELAB, et analyse de mouvement Farnebäck.
+
+### Changed
+- Optimisations de performance majeures : `faster-whisper` en `int8`, pré-transcodage FFmpeg 480p H.264 avant OpenCV, et calcul Farnebäck sur flux 480p (~2 min 15 s pour une vidéo de 2 min sur CPU 2 cœurs).
 
 ## [0.1.0] - 2026-11-20
 

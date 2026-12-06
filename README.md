@@ -5,37 +5,41 @@
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
-[![Status: Alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#)
+[![Status: v1.0.0 Stable](https://img.shields.io/badge/status-v1.0.0_stable-008C6F.svg)](#)
 
-## ⚠️ Statut du projet
+## 🚀 Statut du projet
 
-Vidéalithe est en **développement actif (alpha)**. La version actuelle (0.1.0) implémente uniquement le **pipeline d'ingestion** : téléchargement de vidéos et (bientôt) extraction audio. Les fonctionnalités d'analyse (transcription Whisper, extraction de frames, palettes, synthèse IA) sont **prévues** mais **pas encore implémentées**. Ne pas utiliser en production.
+Vidéalithe **v1.0.0 stable** est une station complète d'analyse vidéo multimodale open-source (backend FastAPI + frontend React/Vite) prête pour une utilisation locale ou auto-hébergée.
+
+Voir l'historique complet dans [CHANGELOG.md](CHANGELOG.md) (ou via la page **Changelog** intégrée dans le pied de page de l'application).
 
 ## Le problème résolu
 
 Analyser une vidéo TikTok, un Reel ou un Short demande aujourd'hui de la visionner image par image, de relever manuellement les codes couleur, d'isoler les courbes d'accélération et de transcrire l'audio à la main. C'est un processus fastidieux, imprécis et chronophage que Vidéalithe automatise de bout en bout pour les créateurs et motion designers.
 
-## Ce qui fonctionne aujourd'hui (v0.1.0)
+## Fonctionnalités (v1.0.0)
 
-- ✅ **Validation d'URL Pydantic** avec protection SSRF (blocage IP privées, localhost, IPv6 loopback, bypass userinfo `@`, sous-domaines trompeurs)
-- ✅ **Endpoint d'ingestion** `POST /api/v1/jobs` avec retour 202 Accepted
-- ✅ **Job runner asynchrone** (asyncio.to_thread, asyncio.Lock, anti-GC via _BACKGROUND_TASKS)
-- ✅ **Téléchargement yt-dlp** avec bypass anti-bot (`curl_cffi` + `impersonate: chrome` + `extractor_args` TikTok `app_info: ["1180"]`) — fonctionne sur YouTube et TikTok sans cookies
-- ✅ **Noms de fichiers intelligents** : `<titre_sanitisé>_<uuid>.mp4` (Windows-safe, fallback "video")
-- ✅ **Auto-update yt-dlp** : vérification au démarrage, planification hebdomadaire (APScheduler BackgroundScheduler), endpoint manuel `POST /api/v1/admin/update-ytdlp`
-- ✅ **Nettoyage automatique** des fichiers résiduels en cas d'échec
-- ✅ **Health check** : `GET /health` et `GET /`
+- ✅ **Ingestion multi-source** : URL TikTok, YouTube, Instagram, Facebook, X (`yt-dlp` + `curl_cffi`) ou upload de fichier local
+- ✅ **Protection SSRF & validation stricte** Pydantic v2
+- ✅ **Transcription audio** `faster-whisper` (`int8`, timestamps mot-à-mot, langue auto-détectée)
+- ✅ **Extraction de scènes & palettes CIELAB** (5 couleurs dominantes par scène via OpenCV + k-means)
+- ✅ **Analyse de mouvement** Farnebäck optical flow (easing, cuts, transitions)
+- ✅ **Synthèse IA Gemini 3.5** en 6 sections créatives (hook, palette, rythme, mouvement, style, cohérence) sur 12 frames clés
+- ✅ **Progression temps réel** via WebSocket (`AnalysisProgressBar`) + vue résultats interactive (`ResultsView`)
+- ✅ **Landing page intégrée, thèmes Light/Dark, Feedback & Changelog** intégrés
 
-## Ce qui est prévu (roadmap)
+## 📸 Screenshots
 
-- 🚧 **Extraction audio WAV 16kHz mono** (prochaine brique, en cours)
-- 📋 **Transcription Whisper** (faster-whisper, timestamps mot-à-mot)
-- 📋 **Extraction frames + palettes** (OpenCV, k-means CIELAB)
-- 📋 **Détection de mouvements** (Farnebäck optical flow, courbes d'easing)
-- 📋 **Synthèse IA** (Gemini, analyse multimodale frames + texte)
-- 📋 **WebSocket progression temps réel**
-- 📋 **Frontend React** (timeline motion design, transcript viewer)
-- 📋 **Export EDL / DaVinci / Premiere**
+> *Captures de l'interface v1.0.0 (remplacer les placeholders par vos captures dans `docs/screenshots/` si souhaité)* :
+
+- **Landing Page (Light Mode)** : `![Landing Light](docs/screenshots/landing-light.png)` *(placeholder)*
+- **Landing Page (Dark Mode)** : `![Landing Dark](docs/screenshots/landing-dark.png)` *(placeholder)*
+- **Vue Résultats & Synthèse IA** : `![Results View](docs/screenshots/results-view.png)` *(placeholder)*
+
+## ⚡ Performance
+
+- **~2 min 15 s** pour analyser une vidéo de **2 minutes** (calibré pour CPU 2 cœurs / 8 Go RAM sans AVX2, type Intel i7-2620M).
+- Optimisations clés : pré-transcodage FFmpeg 480p H.264 avant OpenCV, `faster-whisper` en `int8`, flux optique Farnebäck exécuté sur la version 480p, et synthèse Gemini 3.5 plafonnée à 12 frames représentatives.
 
 ## Prérequis
 
@@ -118,6 +122,13 @@ Réponse une fois le téléchargement terminé (`200 OK`) :
   "error": null
 }
 ```
+
+## 💛 Soutenir le projet
+
+Vidéalithe est gratuit et open-source. Si le projet vous aide, vous pouvez soutenir le développement via **Mobile Money** (Airtel Money, M-Pesa, Orange Money) :
+
+- **Numéro Mobile Money** : `+243980709291`
+- **WhatsApp** : [wa.me/243980709291](https://wa.me/243980709291)
 
 ## Licence
 
