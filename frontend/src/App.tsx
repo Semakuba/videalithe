@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnalysisProgressBar } from './components/AnalysisProgressBar';
+import { CookieNotice } from './components/CookieNotice';
 import { DonateModal } from './components/DonateModal';
 import { FeaturesGrid } from './components/FeaturesGrid';
 import { FeedbackButton } from './components/FeedbackButton';
@@ -9,6 +10,7 @@ import {
 } from './components/FeedbackModal';
 import { Footer } from './components/Footer';
 import { HowItWorks } from './components/HowItWorks';
+import { LegalModal, type LegalType } from './components/LegalModal';
 import { ResultsView } from './components/ResultsView';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UrlInputBar } from './components/UrlInputBar';
@@ -46,6 +48,7 @@ export function App() {
   const [currentPage, setCurrentPage] = useState<'home' | 'changelog'>('home');
   const [feedbackType, setFeedbackType] = useState<FeedbackType | null>(null);
   const [donateOpen, setDonateOpen] = useState(false);
+  const [legalType, setLegalType] = useState<LegalType | null>(null);
   const [heroEntered, setHeroEntered] = useState(false);
 
   useEffect(() => {
@@ -78,9 +81,10 @@ export function App() {
   };
 
   return (
-    <div className="relative z-[1] min-h-screen text-ink-primary font-body flex flex-col">
-      {/* Header Dual-Theme */}
-      <header className="border-b border-border bg-surface-base/80 backdrop-blur-md">
+    <>
+      <div className="relative z-[1] min-h-screen text-ink-primary font-body flex flex-col">
+        {/* Header Dual-Theme */}
+        <header className="sticky top-0 z-30 border-b border-border bg-surface-base/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
@@ -213,19 +217,29 @@ export function App() {
         )}
       </main>
 
-      <Footer
-        onNavigate={setCurrentPage}
-        onOpenFeedback={setFeedbackType}
-        onOpenDonate={() => setDonateOpen(true)}
-      />
+        <Footer
+          onNavigate={setCurrentPage}
+          onOpenFeedback={setFeedbackType}
+          onOpenDonate={() => setDonateOpen(true)}
+          onOpenLegal={setLegalType}
+        />
+      </div>
+
+      {/* Modals et overlays hors du wrapper flex */}
       <FeedbackButton onClick={() => setFeedbackType('other')} />
+      <CookieNotice onLearnMore={() => setLegalType('cookies')} />
       <FeedbackModal
         open={feedbackType !== null}
         initialType={feedbackType ?? 'other'}
         onClose={() => setFeedbackType(null)}
       />
       <DonateModal open={donateOpen} onClose={() => setDonateOpen(false)} />
-    </div>
+      <LegalModal
+        open={legalType !== null}
+        type={legalType ?? 'mentions'}
+        onClose={() => setLegalType(null)}
+      />
+    </>
   );
 }
 

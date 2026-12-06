@@ -1,19 +1,22 @@
 import type { FeedbackType } from './FeedbackModal';
+import type { LegalType } from './LegalModal';
 
 export interface FooterProps {
   onNavigate: (page: 'home' | 'changelog') => void;
   onOpenFeedback: (type: FeedbackType) => void;
   onOpenDonate: () => void;
+  onOpenLegal: (type: LegalType) => void;
 }
 
 export function Footer({
   onNavigate,
   onOpenFeedback,
   onOpenDonate,
+  onOpenLegal,
 }: FooterProps) {
   return (
     <footer className="border-t border-border-subtle bg-surface-base py-8 mt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
         {/* Col 1 : Identité */}
         <div className="space-y-1">
           <p className="font-display text-base font-semibold text-ink-primary">
@@ -78,6 +81,34 @@ export function Footer({
             github.com/Semakuba/videalithe
           </a>
         </div>
+
+        {/* Col 4 : Légal */}
+        <nav aria-label="Informations légales" className="flex flex-col items-start gap-2 text-sm text-ink-secondary">
+          <p className="font-display text-sm font-semibold text-ink-primary">
+            Légal
+          </p>
+          <button
+            type="button"
+            onClick={() => onOpenLegal('mentions')}
+            className="focus-ring rounded-sm hover:text-ink-primary transition-colors duration-100 text-left"
+          >
+            Mentions légales
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenLegal('privacy')}
+            className="focus-ring rounded-sm hover:text-ink-primary transition-colors duration-100 text-left"
+          >
+            Politique de confidentialité
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenLegal('cookies')}
+            className="focus-ring rounded-sm hover:text-ink-primary transition-colors duration-100 text-left"
+          >
+            Cookies
+          </button>
+        </nav>
       </div>
     </footer>
   );
