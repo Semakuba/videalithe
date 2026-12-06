@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" fill="none">
+  <defs>
+    <linearGradient id="tealFlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#008C6F" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#2062E0" stop-opacity="0.18" />
+    </linearGradient>
+    <linearGradient id="cobaltFlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2062E0" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#008C6F" stop-opacity="0.24" />
+    </linearGradient>
+  </defs>
+
+  <!-- Connecting vertical flow lines -->
+  <line x1="200" y1="78" x2="200" y2="112" stroke="#008C6F" stroke-width="2" stroke-dasharray="4 4" />
+  <line x1="200" y1="178" x2="200" y2="212" stroke="#2062E0" stroke-width="2" stroke-dasharray="4 4" />
+  <circle cx="200" cy="95" r="4" fill="#008C6F" />
+  <circle cx="200" cy="195" r="4" fill="#2062E0" />
+
+  <!-- Step 1: Input card -->
+  <rect x="60" y="20" width="280" height="58" rx="12" fill="#1A1D2E" stroke="#008C6F" stroke-width="1.5" />
+  <rect x="78" y="37" width="24" height="24" rx="6" fill="url(#tealFlow)" stroke="#008C6F" stroke-width="1.2" />
+  <rect x="114" y="40" width="140" height="8" rx="4" fill="#F0F2F5" opacity="0.85" />
+  <rect x="114" y="54" width="90" height="6" rx="3" fill="#F0F2F5" opacity="0.35" />
+  <rect x="284" y="39" width="40" height="20" rx="5" fill="#008C6F" />
+
+  <!-- Step 2: Multimodal pipeline card -->
+  <rect x="44" y="112" width="312" height="66" rx="12" fill="#1A1D2E" stroke="#2062E0" stroke-width="1.5" />
+  <rect x="62" y="128" width="84" height="34" rx="8" fill="url(#tealFlow)" stroke="#008C6F" stroke-width="1" />
+  <rect x="158" y="128" width="84" height="34" rx="8" fill="url(#cobaltFlow)" stroke="#2062E0" stroke-width="1" />
+  <rect x="254" y="128" width="84" height="34" rx="8" fill="url(#tealFlow)" stroke="#008C6F" stroke-width="1" />
+  <circle cx="104" cy="145" r="6" fill="#008C6F" />
+  <rect x="194" y="139" width="12" height="12" rx="3" fill="#2062E0" />
+  <polygon points="296,138 303,152 289,152" fill="#F0F2F5" opacity="0.85" />
+
+  <!-- Step 3: Results explorer card -->
+  <rect x="60" y="212" width="280" height="66" rx="12" fill="#1A1D2E" stroke="#008C6F" stroke-width="1.5" />
+  <rect x="78" y="228" width="110" height="8" rx="4" fill="#F0F2F5" opacity="0.85" />
+  <rect x="78" y="244" width="160" height="6" rx="3" fill="#F0F2F5" opacity="0.35" />
+  <circle cx="268" cy="245" r="7" fill="#008C6F" />
+  <circle cx="288" cy="245" r="7" fill="#2062E0" />
+  <circle cx="308" cy="245" r="7" fill="#F0F2F5" opacity="0.8" />
+</svg>

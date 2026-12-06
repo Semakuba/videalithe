@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnalysisProgressBar } from './components/AnalysisProgressBar';
 import { DonateModal } from './components/DonateModal';
+import { FeaturesGrid } from './components/FeaturesGrid';
 import { FeedbackButton } from './components/FeedbackButton';
 import {
   FeedbackModal,
   type FeedbackType,
 } from './components/FeedbackModal';
 import { Footer } from './components/Footer';
+import { HowItWorks } from './components/HowItWorks';
 import { ResultsView } from './components/ResultsView';
 import { ThemeToggle } from './components/ThemeToggle';
 import { UrlInputBar } from './components/UrlInputBar';
@@ -44,6 +46,12 @@ export function App() {
   const [currentPage, setCurrentPage] = useState<'home' | 'changelog'>('home');
   const [feedbackType, setFeedbackType] = useState<FeedbackType | null>(null);
   const [donateOpen, setDonateOpen] = useState(false);
+  const [heroEntered, setHeroEntered] = useState(false);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setHeroEntered(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   const handleSubmit = (jobId: string) => {
     setActiveJobId(jobId);
@@ -97,7 +105,7 @@ export function App() {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-12 flex flex-col items-center justify-center gap-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col items-center gap-6">
         {currentPage === 'changelog' ? (
           <ChangelogPage onNavigate={setCurrentPage} />
         ) : activeJobId !== null ? (
@@ -116,22 +124,92 @@ export function App() {
             onNewAnalysis={() => setCompletedJobId(null)}
           />
         ) : (
-          <>
-            <div className="w-full max-w-[720px] text-center space-y-2">
-              <p className="text-xs font-mono uppercase tracking-widest text-primary">
-                Station d&apos;Analyse Multimodale
-              </p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-ink-primary">
-                Analyser une vidéo
-              </h2>
-              <p className="text-sm text-ink-secondary">
-                Collez un lien TikTok, YouTube, Instagram, Facebook ou X pour
-                extraire le transcript et l&apos;analyse des scènes.
-              </p>
-            </div>
+          <div className="w-full">
+            {/* Hero compact avec formulaire intégré */}
+            <section
+              aria-label="Présentation de Vidéalithe"
+              className="relative overflow-hidden w-full px-6 pt-12 pb-10"
+            >
+              {/* Background décoratif : grid pattern + gradient radial subtil */}
+              <div aria-hidden="true" className="absolute inset-0 -z-10">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,color-mix(in_oklch,var(--color-primary)_10%,transparent),transparent_70%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.15]" />
+              </div>
 
-            <UrlInputBar onSubmit={handleSubmit} />
-          </>
+              <div className="relative max-w-3xl mx-auto text-center space-y-5">
+                {/* Badge */}
+                <div
+                  className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                    heroEntered
+                      ? 'opacity-100 translate-y-0'
+                      : 'opacity-0 translate-y-4'
+                  }`}
+                  style={{ transitionDelay: '0ms' }}
+                >
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-primary/10 border border-primary/30 text-primary">
+                    v0.6.3 — Alpha
+                  </span>
+                </div>
+
+                {/* Titre */}
+                <h1
+                  className={`font-display text-4xl md:text-5xl font-bold tracking-tight text-ink-primary leading-[1.1] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                    heroEntered
+                      ? 'opacity-100 translate-y-0'
+                      : 'opacity-0 translate-y-4'
+                  }`}
+                  style={{ transitionDelay: '100ms' }}
+                >
+                  Analysez vos vidéos.
+                  <br />
+                  Comprenez leur impact.
+                </h1>
+
+                {/* Sous-titre */}
+                <p
+                  className={`text-base md:text-lg text-ink-secondary max-w-xl mx-auto leading-relaxed transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                    heroEntered
+                      ? 'opacity-100 translate-y-0'
+                      : 'opacity-0 translate-y-4'
+                  }`}
+                  style={{ transitionDelay: '200ms' }}
+                >
+                  Transcription, palettes, mouvement, synthèse IA. En quelques
+                  minutes.
+                </p>
+
+                {/* FORMULAIRE INTÉGRÉ */}
+                <div
+                  id="url-input-bar"
+                  className={`pt-2 max-w-2xl mx-auto transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                    heroEntered
+                      ? 'opacity-100 translate-y-0'
+                      : 'opacity-0 translate-y-4'
+                  }`}
+                  style={{ transitionDelay: '300ms' }}
+                >
+                  <UrlInputBar onSubmit={handleSubmit} />
+                </div>
+
+                {/* Lien GitHub */}
+                <p className="text-sm text-ink-muted">
+                  Open source ·{' '}
+                  <a
+                    href="https://github.com/Semakuba/videalithe"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring rounded-sm underline hover:text-ink-primary transition-colors duration-150"
+                  >
+                    Voir sur GitHub
+                  </a>
+                </p>
+              </div>
+            </section>
+
+            {/* Sections sous le hero */}
+            <HowItWorks />
+            <FeaturesGrid />
+          </div>
         )}
       </main>
 

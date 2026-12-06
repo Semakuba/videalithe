@@ -12,7 +12,7 @@ export function Footer({
   onOpenDonate,
 }: FooterProps) {
   return (
-    <footer className="border-t border-border-subtle bg-surface-base py-6 mt-8">
+    <footer className="border-t border-border-subtle bg-surface-base py-8 mt-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         {/* Col 1 : Identité */}
         <div className="space-y-1">
