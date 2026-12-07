@@ -127,7 +127,7 @@ def _load_frames_as_parts(frames_paths: list[str], max_width: int = 480) -> list
     return parts
 
 
-def synthesize_analysis(job_data: dict) -> dict:
+def synthesize_analysis(job_data: dict, max_frames: int = 12) -> dict:
     """Générer une synthèse IA multimodale avec Gemini.
 
     Retourne un dict avec :
@@ -155,9 +155,13 @@ def synthesize_analysis(job_data: dict) -> dict:
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
         # Préparer les frames et le prompt
-        raw_max_frames = getattr(settings, "MAX_FRAMES_FOR_LLM", 12)
-        max_frames = raw_max_frames if isinstance(raw_max_frames, int) else 12
-        key_frames = _select_key_frames(job_data.get("frames") or [], max_frames=max_frames)
+        effective_max_frames = max(3, min(50, int(max_frames)))
+        key_frames = _select_key_frames(
+            job_data.get("frames") or [], max_frames=effective_max_frames
+        )
+        logger.info(
+            f"Synthèse Gemini : {len(key_frames)}/{len(job_data.get('frames') or [])} frames sélectionnées (max_frames={effective_max_frames})"
+        )
         frame_parts = _load_frames_as_parts(key_frames)
         prompt_text = _build_prompt(job_data, frame_count=len(frame_parts))
 

@@ -291,8 +291,14 @@ async def run_job(job_id: str, lock: asyncio.Lock, store: dict[str, dict]) -> No
             if job_id not in store:
                 return
             job_snapshot = dict(store[job_id])
+            job_options = job_snapshot.get("options") or {}
+            frames_per_video = job_options.get(
+                "frames_per_video", settings.MAX_FRAMES_FOR_LLM
+            )
 
-        synthesis_result = await asyncio.to_thread(synthesize_analysis, job_snapshot)
+        synthesis_result = await asyncio.to_thread(
+            synthesize_analysis, job_snapshot, frames_per_video
+        )
 
         async with lock:
             if job_id not in store:

@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.api.v1.endpoints.jobs import (
@@ -29,8 +29,13 @@ BATCHES_DIR.mkdir(parents=True, exist_ok=True)
 _BATCH_LOCKS: dict[str, asyncio.Lock] = {}
 
 
+class BatchOptions(BaseModel):
+    frames_per_video: int = Field(12, ge=3, le=50)
+
+
 class BatchCreate(BaseModel):
     urls: list[str] = Field(..., min_length=1, max_length=50)
+    options: BatchOptions = Field(default_factory=BatchOptions)
 
 
 class BatchResponse(BaseModel):
@@ -38,6 +43,7 @@ class BatchResponse(BaseModel):
     total: int
     status: str
     jobs: list[JobResponse]
+    options: BatchOptions = Field(default_factory=BatchOptions)
     created_at: str
     updated_at: str
 
@@ -235,6 +241,7 @@ async def create_batch(payload: BatchCreate) -> BatchResponse:
         job_ids.append(job_id)
         items.append((index, job_id, url))
         job_record = _build_queued_job_record(job_id, url, now)
+        job_record["options"] = payload.options.model_dump()
         async with _JOBS_LOCK:
             _JOBS_STORE[job_id] = job_record
         jobs_response.append(JobResponse(**job_record))
@@ -249,6 +256,7 @@ async def create_batch(payload: BatchCreate) -> BatchResponse:
         "updated_at": now,
         "urls": payload.urls,
         "job_ids": job_ids,
+        "options": payload.options.model_dump(),
     }
     _save_batch_json(batch_id, batch_data)
 
@@ -262,18 +270,27 @@ async def create_batch(payload: BatchCreate) -> BatchResponse:
         total=len(payload.urls),
         status="QUEUED",
         jobs=jobs_response,
+        options=payload.options,
         created_at=now,
         updated_at=now,
     )
 
 
 @router.post("/upload", response_model=BatchResponse, status_code=202)
-async def create_batch_upload(files: list[UploadFile] = File(...)) -> BatchResponse:
+async def create_batch_upload(
+    files: list[UploadFile] = File(...),
+    options_json: str = Form("{}"),
+) -> BatchResponse:
     """Créer un batch depuis N fichiers uploadés (max 20)."""
     if len(files) > 20:
         raise HTTPException(status_code=422, detail="Maximum 20 fichiers par lot.")
     if len(files) == 0:
         raise HTTPException(status_code=422, detail="Aucun fichier fourni.")
+
+    try:
+        options = BatchOptions(**json.loads(options_json))
+    except Exception:
+        options = BatchOptions()
 
     allowed_ext = {".mp4", ".mov", ".webm", ".mkv", ".avi"}
     max_size = 500 * 1024 * 1024  # 500 Mo
@@ -322,6 +339,7 @@ async def create_batch_upload(files: list[UploadFile] = File(...)) -> BatchRespo
             job_record["source"] = "upload"
             job_record["original_filename"] = safe_name
             job_record["file_path"] = str(dest_path)
+            job_record["options"] = options.model_dump()
 
             async with _JOBS_LOCK:
                 _JOBS_STORE[job_id] = job_record
@@ -345,6 +363,7 @@ async def create_batch_upload(files: list[UploadFile] = File(...)) -> BatchRespo
         "urls": urls,
         "job_ids": job_ids,
         "source": "upload",
+        "options": options.model_dump(),
     }
     _save_batch_json(batch_id, batch_data)
 
@@ -358,6 +377,7 @@ async def create_batch_upload(files: list[UploadFile] = File(...)) -> BatchRespo
         total=len(files),
         status="QUEUED",
         jobs=jobs_response,
+        options=options,
         created_at=now,
         updated_at=now,
     )
@@ -395,6 +415,7 @@ async def get_batch(batch_id: str) -> BatchResponse:
         total=batch_data["total"],
         status=batch_data["status"],
         jobs=all_jobs,
+        options=BatchOptions(**batch_data["options"]) if batch_data.get("options") else BatchOptions(),
         created_at=batch_data["created_at"],
         updated_at=batch_data["updated_at"],
     )

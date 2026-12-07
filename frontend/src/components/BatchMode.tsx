@@ -1,6 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { Loader2, Upload, X } from 'lucide-react';
 import {
+  AnalysisOptions,
+  type AnalysisOptionsValue,
+} from './AnalysisOptions';
+import {
   ALLOWED_EXTENSIONS,
   MAX_SIZE_MB,
   useFileValidation,
@@ -17,6 +21,7 @@ type BatchSubTab = 'links' | 'files';
 const MAX_URLS = 50;
 const MAX_FILES = 20;
 const ACTIVE_BATCH_STORAGE_KEY = 'videalithe-active-batch';
+const BATCH_OPTIONS_STORAGE_KEY = 'videalithe-batch-options';
 
 function isValidHttpUrl(value: string): boolean {
   try {
@@ -35,6 +40,36 @@ export function BatchMode({ onSubmit, disabled = false }: BatchModeProps) {
   const [dragOver, setDragOver] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [options, setOptions] = useState<AnalysisOptionsValue>(() => {
+    try {
+      const stored = localStorage.getItem(BATCH_OPTIONS_STORAGE_KEY);
+      if (stored) {
+        const parsedOpts = JSON.parse(stored) as { frames_per_video?: unknown };
+        if (
+          typeof parsedOpts.frames_per_video === 'number' &&
+          parsedOpts.frames_per_video >= 3 &&
+          parsedOpts.frames_per_video <= 50
+        ) {
+          return { frames_per_video: Math.round(parsedOpts.frames_per_video) };
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return { frames_per_video: 12 };
+  });
+
+  const handleOptionsChange = (newOptions: AnalysisOptionsValue) => {
+    setOptions(newOptions);
+    try {
+      localStorage.setItem(
+        BATCH_OPTIONS_STORAGE_KEY,
+        JSON.stringify(newOptions),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { validateFile } = useFileValidation();
@@ -109,7 +144,7 @@ export function BatchMode({ onSubmit, disabled = false }: BatchModeProps) {
       const res = await fetch('/api/v1/batches', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls: parsed.lines }),
+        body: JSON.stringify({ urls: parsed.lines, options }),
       });
 
       if (!res.ok) {
@@ -155,6 +190,7 @@ export function BatchMode({ onSubmit, disabled = false }: BatchModeProps) {
       for (const file of selectedFiles) {
         formData.append('files', file);
       }
+      formData.append('options_json', JSON.stringify(options));
 
       const res = await fetch('/api/v1/batches/upload', {
         method: 'POST',
@@ -291,6 +327,8 @@ export function BatchMode({ onSubmit, disabled = false }: BatchModeProps) {
               {submitError}
             </p>
           )}
+
+          <AnalysisOptions value={options} onChange={handleOptionsChange} />
 
           <div className="flex justify-end pt-1">
             <button
@@ -431,6 +469,8 @@ export function BatchMode({ onSubmit, disabled = false }: BatchModeProps) {
               {submitError}
             </p>
           )}
+
+          <AnalysisOptions value={options} onChange={handleOptionsChange} />
 
           <div className="flex justify-end pt-1">
             <button

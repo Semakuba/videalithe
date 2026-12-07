@@ -13,6 +13,9 @@ export interface BatchResponse {
   total: number;
   status: BatchStatus;
   jobs: JobResponse[];
+  options?: {
+    frames_per_video: number;
+  };
   created_at: string;
   updated_at: string;
 }

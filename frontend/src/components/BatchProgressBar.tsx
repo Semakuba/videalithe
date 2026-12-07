@@ -84,6 +84,10 @@ export function BatchProgressBar({
           >
             {completedCount}/{total} analysées ({percent}%)
           </p>
+          <p className="text-xs text-ink-muted font-mono">
+            {batchData?.options?.frames_per_video ?? 12} frames/vidéo · Modèle:
+            base · Limite: 3 min
+          </p>
         </div>
 
         <span
